@@ -5,8 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 from database import get_db
 from models import (
-    User, Rider, Order, OrderStatus, OrderType,
-    PaymentStatus, PaymentMethod, OrderTracking, Earning,
+    User, Rider, Order, OrderTracking, Earning,
     Review, WalletRecord, UserCoupon, Coupon
 )
 from schemas import (
@@ -42,7 +41,7 @@ def calculate_order_price(
         )
 
     result = pricing_calculator.calculate_price(
-        order_type=order_calc.order_type.value,
+        order_type=order_calc.order_type,
         pickup_latitude=order_calc.pickup_latitude,
         pickup_longitude=order_calc.pickup_longitude,
         delivery_latitude=order_calc.delivery_latitude,
@@ -68,7 +67,7 @@ def create_order(
         )
 
     price_result = pricing_calculator.calculate_price(
-        order_type=order_create.order_type.value,
+        order_type=order_create.order_type,
         pickup_latitude=order_create.pickup_latitude,
         pickup_longitude=order_create.pickup_longitude,
         delivery_latitude=order_create.delivery_latitude,
@@ -134,8 +133,8 @@ def create_order(
 
 @router.get("", response_model=OrderListResponse)
 def get_orders(
-    status: Optional[OrderStatus] = Query(None),
-    order_type: Optional[OrderType] = Query(None),
+    status: Optional[str] = Query(None),
+    order_type: Optional[str] = Query(None),
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=50),
     current_user: User = Depends(get_current_user),
@@ -214,13 +213,13 @@ def update_order_status(
         )
 
     valid_transitions = {
-        OrderStatus.PENDING: [OrderStatus.ASSIGNED, OrderStatus.CANCELLED],
-        OrderStatus.ASSIGNED: [OrderStatus.PICKED_UP, OrderStatus.CANCELLED],
-        OrderStatus.PICKED_UP: [OrderStatus.DELIVERING],
-        OrderStatus.DELIVERING: [OrderStatus.COMPLETED],
-        OrderStatus.COMPLETED: [],
-        OrderStatus.CANCELLED: [],
-        OrderStatus.REFUNDING: []
+        "pending": ["assigned", "cancelled"],
+        "assigned": ["picked_up", "cancelled"],
+        "picked_up": ["delivering"],
+        "delivering": ["completed"],
+        "completed": [],
+        "cancelled": [],
+        "refunding": []
     }
 
     current_status = order.status
@@ -229,24 +228,24 @@ def update_order_status(
     if status_update.status not in allowed_statuses:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"订单状态不允许从 {current_status.value} 变更为 {status_update.status.value}"
+            detail=f"订单状态不允许从 {current_status} 变更为 {status_update.status}"
         )
 
-    if status_update.status == OrderStatus.CANCELLED:
-        if current_status in [OrderStatus.PICKED_UP, OrderStatus.DELIVERING]:
+    if status_update.status == "cancelled":
+        if current_status in ["picked_up", "delivering"]:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="订单已取件，无法取消"
             )
         order.cancel_reason = status_update.cancel_reason
 
-    if status_update.status == OrderStatus.PICKED_UP:
+    if status_update.status == "picked_up":
         order.pickup_time = datetime.utcnow()
 
-    if status_update.status == OrderStatus.DELIVERING:
+    if status_update.status == "delivering":
         order.deliver_time = datetime.utcnow()
 
-    if status_update.status == OrderStatus.COMPLETED:
+    if status_update.status == "completed":
         order.completed_time = datetime.utcnow()
 
         earning_result = pricing_calculator.calculate_rider_earning(order.final_price)
@@ -383,7 +382,7 @@ def create_review(
             detail="无权评价该订单"
         )
 
-    if order.status != OrderStatus.COMPLETED:
+    if order.status != "completed":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="订单未完成，无法评价"
@@ -438,7 +437,7 @@ def grab_order(
             detail="权限不足"
         )
 
-    if current_user.status not in [Rider.RiderStatus.APPROVED, Rider.RiderStatus.ONLINE]:
+    if current_user.status not in ["approved", "online"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="您的账号未通过审核，无法接单"
@@ -457,7 +456,7 @@ def grab_order(
             detail="订单不存在"
         )
 
-    if order.status != OrderStatus.PENDING:
+    if order.status != "pending":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="该订单已被抢单"
@@ -465,7 +464,7 @@ def grab_order(
 
     active_orders = db.query(Order).filter(
         Order.rider_id == current_user.id,
-        Order.status.in_([OrderStatus.ASSIGNED, OrderStatus.PICKED_UP, OrderStatus.DELIVERING])
+        Order.status.in_(["assigned", "picked_up", "delivering"])
     ).count()
 
     if active_orders >= 3:
@@ -475,7 +474,7 @@ def grab_order(
         )
 
     order.rider_id = current_user.id
-    order.status = OrderStatus.ASSIGNED
+    order.status = "assigned"
     db.commit()
     db.refresh(order)
     return {"message": "抢单成功", "order": OrderResponse.model_validate(order)}
@@ -493,7 +492,7 @@ def get_available_orders(
         )
 
     orders = db.query(Order).filter(
-        Order.status == OrderStatus.PENDING
+        Order.status == "pending"
     ).order_by(Order.created_at.desc()).limit(20).all()
 
     return {

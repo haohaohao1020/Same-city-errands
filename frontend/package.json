@@ -25,6 +25,6 @@
     "@dcloudio/vite-plugin-uni": "3.0.0-4010520240507001",
     "@vitejs/plugin-vue": "5.0.4",
     "sass": "1.71.1",
-    "vite": "5.1.6"
+    "vite": "^5.2.8"
   }
 }

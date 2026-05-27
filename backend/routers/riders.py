@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from datetime import datetime
 from database import get_db
-from models import Rider, RiderStatus, Order, OrderStatus, Review
+from models import Rider, Order, Review
 from schemas import RiderResponse, RiderStatusUpdate, LocationUpdate, ReviewResponse
 from routers.auth import get_current_user
 
@@ -21,7 +21,7 @@ def update_rider_status(
             detail="权限不足"
         )
 
-    if current_user.status not in [RiderStatus.APPROVED, RiderStatus.ONLINE, RiderStatus.OFFLINE]:
+    if current_user.status not in ["approved", "online", "offline"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="您的账号未通过审核"
@@ -29,9 +29,9 @@ def update_rider_status(
 
     current_user.is_online = status_update.is_online
     if status_update.is_online:
-        current_user.status = RiderStatus.ONLINE
+        current_user.status = "online"
     else:
-        current_user.status = RiderStatus.OFFLINE
+        current_user.status = "offline"
 
     db.commit()
     db.refresh(current_user)
@@ -70,9 +70,9 @@ def get_active_orders(
         )
 
     active_statuses = [
-        OrderStatus.ASSIGNED,
-        OrderStatus.PICKED_UP,
-        OrderStatus.DELIVERING
+        "assigned",
+        "picked_up",
+        "delivering"
     ]
 
     orders = db.query(Order).filter(
@@ -85,8 +85,8 @@ def get_active_orders(
             {
                 "id": o.id,
                 "order_no": o.order_no,
-                "order_type": o.order_type.value,
-                "status": o.status.value,
+                "order_type": o.order_type,
+                "status": o.status,
                 "pickup_address": o.pickup_address,
                 "delivery_address": o.delivery_address,
                 "item_name": o.item_name,

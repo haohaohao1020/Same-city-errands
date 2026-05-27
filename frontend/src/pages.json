@@ -1,0 +1,166 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "同城跑腿",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/login/login",
+      "style": {
+        "navigationBarTitleText": "登录",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/register/register",
+      "style": {
+        "navigationBarTitleText": "注册",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/order/create",
+      "style": {
+        "navigationBarTitleText": "发布订单",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/order/list",
+      "style": {
+        "navigationBarTitleText": "我的订单",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/order/detail",
+      "style": {
+        "navigationBarTitleText": "订单详情",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/address/list",
+      "style": {
+        "navigationBarTitleText": "收货地址",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/address/edit",
+      "style": {
+        "navigationBarTitleText": "编辑地址",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/user/profile",
+      "style": {
+        "navigationBarTitleText": "个人中心",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/user/wallet",
+      "style": {
+        "navigationBarTitleText": "我的钱包",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/user/coupons",
+      "style": {
+        "navigationBarTitleText": "我的优惠券",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/rider/register",
+      "style": {
+        "navigationBarTitleText": "骑手入驻",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/rider/home",
+      "style": {
+        "navigationBarTitleText": "骑手工作台",
+        "navigationBarBackgroundColor": "#FF8C00",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/rider/orders",
+      "style": {
+        "navigationBarTitleText": "骑手订单",
+        "navigationBarBackgroundColor": "#FF8C00",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/rider/earnings",
+      "style": {
+        "navigationBarTitleText": "我的收益",
+        "navigationBarBackgroundColor": "#FF8C00",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/rider/profile",
+      "style": {
+        "navigationBarTitleText": "骑手中心",
+        "navigationBarBackgroundColor": "#FF8C00",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/payment/pay",
+      "style": {
+        "navigationBarTitleText": "支付",
+        "navigationBarBackgroundColor": "#1E90FF",
+        "navigationBarTextStyle": "white"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "同城跑腿",
+    "navigationBarBackgroundColor": "#F8F8F8",
+    "backgroundColor": "#F8F8F8"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#1E90FF",
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/order/list",
+        "text": "订单"
+      },
+      {
+        "pagePath": "pages/user/profile",
+        "text": "我的"
+      }
+    ]
+  }
+}

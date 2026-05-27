@@ -2,10 +2,6 @@ from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime
 from decimal import Decimal
-from models import (
-    UserRole, OrderStatus, OrderType, PaymentStatus,
-    PaymentMethod, RiderStatus
-)
 
 
 class UserBase(BaseModel):
@@ -15,19 +11,19 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str
-    role: UserRole = UserRole.USER
+    role: str = "user"
 
 
 class UserLogin(BaseModel):
     phone: str
     password: str
-    role: UserRole = UserRole.USER
+    role: str = "user"
 
 
 class UserResponse(UserBase):
     id: int
     avatar: Optional[str] = None
-    role: UserRole
+    role: str
     balance: Decimal
     total_orders: int
     rating: float
@@ -62,7 +58,7 @@ class RiderResponse(RiderBase):
     id: int
     avatar: Optional[str] = None
     real_name: Optional[str] = None
-    status: RiderStatus
+    status: str
     is_online: bool
     balance: Decimal
     total_orders: int
@@ -103,7 +99,7 @@ class AddressResponse(AddressBase):
 
 
 class OrderCalculate(BaseModel):
-    order_type: OrderType
+    order_type: str
     pickup_address: str
     pickup_latitude: float
     pickup_longitude: float
@@ -116,7 +112,7 @@ class OrderCalculate(BaseModel):
 
 
 class OrderCreate(BaseModel):
-    order_type: OrderType
+    order_type: str
     pickup_address: str
     pickup_latitude: float
     pickup_longitude: float
@@ -148,8 +144,8 @@ class OrderResponse(BaseModel):
     order_no: str
     user_id: int
     rider_id: Optional[int] = None
-    order_type: OrderType
-    status: OrderStatus
+    order_type: str
+    status: str
     pickup_address: str
     pickup_latitude: Optional[float] = None
     pickup_longitude: Optional[float] = None
@@ -170,8 +166,8 @@ class OrderResponse(BaseModel):
     total_price: Decimal
     coupon_discount: Decimal
     final_price: Decimal
-    payment_status: PaymentStatus
-    payment_method: Optional[PaymentMethod] = None
+    payment_status: str
+    payment_method: Optional[str] = None
     appointment_time: Optional[datetime] = None
     pickup_time: Optional[datetime] = None
     deliver_time: Optional[datetime] = None
@@ -189,13 +185,13 @@ class OrderListResponse(BaseModel):
 
 
 class OrderStatusUpdate(BaseModel):
-    status: OrderStatus
+    status: str
     cancel_reason: Optional[str] = None
 
 
 class PaymentCreate(BaseModel):
     order_id: int
-    method: PaymentMethod
+    method: str
 
 
 class PaymentResponse(BaseModel):
@@ -203,8 +199,8 @@ class PaymentResponse(BaseModel):
     order_id: int
     user_id: int
     amount: Decimal
-    method: PaymentMethod
-    status: PaymentStatus
+    method: str
+    status: str
     paid_at: Optional[datetime] = None
 
     class Config:

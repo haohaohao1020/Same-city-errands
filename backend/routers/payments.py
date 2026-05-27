@@ -4,7 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 from database import get_db
 from models import (
-    User, Rider, Order, Payment, PaymentStatus, PaymentMethod,
+    User, Rider, Order, Payment,
     WalletRecord, Earning
 )
 from schemas import (
@@ -46,13 +46,13 @@ def create_payment(
             detail="无权支付该订单"
         )
 
-    if order.payment_status == PaymentStatus.PAID:
+    if order.payment_status == "paid":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="订单已支付"
         )
 
-    if payment_create.method == PaymentMethod.BALANCE:
+    if payment_create.method == "balance":
         if current_user.balance < order.final_price:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -64,13 +64,13 @@ def create_payment(
         user_id=current_user.id,
         amount=order.final_price,
         method=payment_create.method,
-        status=PaymentStatus.PAID,
+        status="paid",
         transaction_id=generate_transaction_id(),
         paid_at=datetime.utcnow()
     )
     db.add(db_payment)
 
-    if payment_create.method == PaymentMethod.BALANCE:
+    if payment_create.method == "balance":
         current_user.balance -= order.final_price
 
     wallet_record = WalletRecord(
@@ -83,7 +83,7 @@ def create_payment(
     )
     db.add(wallet_record)
 
-    order.payment_status = PaymentStatus.PAID
+    order.payment_status = "paid"
     order.payment_method = payment_create.method
 
     db.commit()

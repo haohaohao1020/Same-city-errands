@@ -3,7 +3,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from datetime import timedelta
 from database import get_db
-from models import User, Rider, UserRole
+from models import User, Rider
 from schemas import (
     UserCreate, UserLogin, UserResponse, UserUpdate,
     RiderCreate, RiderResponse, Token
@@ -19,7 +19,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 def get_current_user(
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db)
-) -> User:
+):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="无法验证凭据",
@@ -66,7 +66,7 @@ def register_user(user: UserCreate, db: Session = Depends(get_db)):
         phone=user.phone,
         password_hash=hash_password(user.password),
         nickname=user.nickname or f"用户{user.phone[-4:]}",
-        role=UserRole.USER
+        role="user"
     )
     db.add(db_user)
     db.commit()
@@ -94,7 +94,7 @@ def register_rider(rider: RiderCreate, db: Session = Depends(get_db)):
         driver_license=rider.driver_license,
         vehicle_type=rider.vehicle_type,
         vehicle_number=rider.vehicle_number,
-        role=UserRole.RIDER
+        role="rider"
     )
     db.add(db_rider)
     db.commit()
@@ -104,7 +104,7 @@ def register_rider(rider: RiderCreate, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=Token)
 def login(user_login: UserLogin, db: Session = Depends(get_db)):
-    if user_login.role == UserRole.USER:
+    if user_login.role == "user":
         user = db.query(User).filter(User.phone == user_login.phone).first()
         user_type = "user"
     else:
@@ -138,7 +138,7 @@ def login(user_login: UserLogin, db: Session = Depends(get_db)):
 
 
 @router.get("/me/user", response_model=UserResponse)
-def get_user_profile(current_user: User = Depends(get_current_user)):
+def get_user_profile(current_user=Depends(get_current_user)):
     if not isinstance(current_user, User):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -148,7 +148,7 @@ def get_user_profile(current_user: User = Depends(get_current_user)):
 
 
 @router.get("/me/rider", response_model=RiderResponse)
-def get_rider_profile(current_user: Rider = Depends(get_current_user)):
+def get_rider_profile(current_user=Depends(get_current_user)):
     if not isinstance(current_user, Rider):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -160,7 +160,7 @@ def get_rider_profile(current_user: Rider = Depends(get_current_user)):
 @router.put("/me/user", response_model=UserResponse)
 def update_user_profile(
     user_update: UserUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user=Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     if not isinstance(current_user, User):

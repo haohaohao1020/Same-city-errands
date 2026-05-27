@@ -1,54 +1,10 @@
 from sqlalchemy import (
     Column, Integer, String, Float, DateTime, Text, Boolean,
-    ForeignKey, DECIMAL, Enum as SAEnum
+    ForeignKey, DECIMAL
 )
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from database import Base
-import enum
-
-
-class UserRole(str, enum.Enum):
-    USER = "user"
-    RIDER = "rider"
-    ADMIN = "admin"
-
-
-class OrderStatus(str, enum.Enum):
-    PENDING = "pending"
-    ASSIGNED = "assigned"
-    PICKED_UP = "picked_up"
-    DELIVERING = "delivering"
-    COMPLETED = "completed"
-    CANCELLED = "cancelled"
-    REFUNDING = "refunding"
-
-
-class OrderType(str, enum.Enum):
-    BUY = "buy"
-    PICKUP = "pickup"
-    QUEUE = "queue"
-    DELIVERY = "delivery"
-
-
-class PaymentStatus(str, enum.Enum):
-    UNPAID = "unpaid"
-    PAID = "paid"
-    REFUNDED = "refunded"
-
-
-class PaymentMethod(str, enum.Enum):
-    BALANCE = "balance"
-    WECHAT = "wechat"
-    ALIPAY = "alipay"
-
-
-class RiderStatus(str, enum.Enum):
-    PENDING = "pending"
-    APPROVED = "approved"
-    REJECTED = "rejected"
-    ONLINE = "online"
-    OFFLINE = "offline"
 
 
 class User(Base):
@@ -59,7 +15,7 @@ class User(Base):
     password_hash = Column(String(256), nullable=False)
     nickname = Column(String(50))
     avatar = Column(String(500))
-    role = Column(SAEnum(UserRole), default=UserRole.USER)
+    role = Column(String(20), default="user")
     balance = Column(DECIMAL(10, 2), default=0.00)
     total_orders = Column(Integer, default=0)
     rating = Column(Float, default=5.0)
@@ -80,7 +36,7 @@ class Rider(Base):
     password_hash = Column(String(256), nullable=False)
     nickname = Column(String(50))
     avatar = Column(String(500))
-    role = Column(SAEnum(UserRole), default=UserRole.RIDER)
+    role = Column(String(20), default="rider")
     real_name = Column(String(50))
     id_card = Column(String(20))
     id_card_front = Column(String(500))
@@ -88,7 +44,7 @@ class Rider(Base):
     driver_license = Column(String(500))
     vehicle_type = Column(String(20))
     vehicle_number = Column(String(20))
-    status = Column(SAEnum(RiderStatus), default=RiderStatus.PENDING)
+    status = Column(String(20), default="pending")
     is_online = Column(Boolean, default=False)
     balance = Column(DECIMAL(10, 2), default=0.00)
     total_orders = Column(Integer, default=0)
@@ -129,8 +85,8 @@ class Order(Base):
     order_no = Column(String(32), unique=True, nullable=False, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     rider_id = Column(Integer, ForeignKey("riders.id"))
-    order_type = Column(SAEnum(OrderType), nullable=False)
-    status = Column(SAEnum(OrderStatus), default=OrderStatus.PENDING)
+    order_type = Column(String(20), nullable=False)
+    status = Column(String(20), default="pending")
     pickup_address = Column(String(500), nullable=False)
     pickup_latitude = Column(Float)
     pickup_longitude = Column(Float)
@@ -151,8 +107,8 @@ class Order(Base):
     total_price = Column(DECIMAL(10, 2), default=0.00)
     coupon_discount = Column(DECIMAL(10, 2), default=0.00)
     final_price = Column(DECIMAL(10, 2), default=0.00)
-    payment_status = Column(SAEnum(PaymentStatus), default=PaymentStatus.UNPAID)
-    payment_method = Column(SAEnum(PaymentMethod))
+    payment_status = Column(String(20), default="unpaid")
+    payment_method = Column(String(20))
     appointment_time = Column(DateTime)
     pickup_time = Column(DateTime)
     deliver_time = Column(DateTime)
@@ -187,8 +143,8 @@ class Payment(Base):
     order_id = Column(Integer, ForeignKey("orders.id"), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     amount = Column(DECIMAL(10, 2), nullable=False)
-    method = Column(SAEnum(PaymentMethod), nullable=False)
-    status = Column(SAEnum(PaymentStatus), default=PaymentStatus.UNPAID)
+    method = Column(String(20), nullable=False)
+    status = Column(String(20), default="unpaid")
     transaction_id = Column(String(100))
     paid_at = Column(DateTime)
     created_at = Column(DateTime, default=datetime.utcnow)

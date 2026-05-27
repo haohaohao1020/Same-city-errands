@@ -1,0 +1,382 @@
+<template>
+  <view class="order-list-container">
+    <view class="status-tabs">
+      <view
+        class="tab-item"
+        :class="{ active: currentStatus === '' }"
+        @tap="changeStatus('')"
+      >
+        全部
+      </view>
+      <view
+        class="tab-item"
+        :class="{ active: currentStatus === 'pending' }"
+        @tap="changeStatus('pending')"
+      >
+        待接单
+      </view>
+      <view
+        class="tab-item"
+        :class="{ active: currentStatus === 'assigned' || currentStatus === 'picked_up' || currentStatus === 'delivering' }"
+        @tap="changeStatus('assigned')"
+      >
+        进行中
+      </view>
+      <view
+        class="tab-item"
+        :class="{ active: currentStatus === 'completed' }"
+        @tap="changeStatus('completed')"
+      >
+        已完成
+      </view>
+    </view>
+
+    <view class="order-list" v-if="orders.length > 0">
+      <view
+        class="order-card"
+        v-for="order in orders"
+        :key="order.id"
+        @tap="goToDetail(order.id)"
+      >
+        <view class="order-header">
+          <view class="order-type">
+            <text class="type-icon">{{ getTypeIcon(order.order_type) }}</text>
+            <text class="type-name">{{ getTypeName(order.order_type) }}</text>
+          </view>
+          <view class="order-status" :class="`status-${order.status}`">
+            {{ getStatusName(order.status) }}
+          </view>
+        </view>
+
+        <view class="order-address">
+          <view class="address-item">
+            <view class="address-tag pickup">取</view>
+            <text class="address-text">{{ order.pickup_address }}</text>
+          </view>
+          <view class="address-arrow">⬇️</view>
+          <view class="address-item">
+            <view class="address-tag delivery">送</view>
+            <text class="address-text">{{ order.delivery_address }}</text>
+          </view>
+        </view>
+
+        <view class="order-info">
+          <view class="info-item">
+            <text class="info-label">距离</text>
+            <text class="info-value">{{ order.distance.toFixed(1) }}km</text>
+          </view>
+          <view class="info-item" v-if="order.item_weight > 0">
+            <text class="info-label">重量</text>
+            <text class="info-value">{{ order.item_weight }}kg</text>
+          </view>
+        </view>
+
+        <view class="order-footer">
+          <text class="order-time">{{ formatTime(order.created_at) }}</text>
+          <text class="order-price">¥{{ order.final_price }}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" v-else>
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无订单</text>
+      <button class="btn-primary" @tap="goToCreate">去下单</button>
+    </view>
+  </view>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { useOrderStore } from '@/stores/order.js'
+import { useUserStore } from '@/stores/user.js'
+
+const orderStore = useOrderStore()
+const userStore = useUserStore()
+
+const currentStatus = ref('')
+const orders = ref([])
+
+const orderTypeMap = {
+  buy: { name: '代买', icon: '🛒' },
+  pickup: { name: '代取件', icon: '📦' },
+  queue: { name: '代排队', icon: '⏰' },
+  delivery: { name: '同城配送', icon: '🚴' }
+}
+
+const orderStatusMap = {
+  pending: '待接单',
+  assigned: '已接单',
+  picked_up: '已取件',
+  delivering: '配送中',
+  completed: '已完成',
+  cancelled: '已取消'
+}
+
+const getTypeIcon = (type) => orderTypeMap[type]?.icon || '📦'
+const getTypeName = (type) => orderTypeMap[type]?.name || '跑腿'
+
+const getStatusName = (status) => orderStatusMap[status] || status
+
+const formatTime = (time) => {
+  if (!time) return ''
+  const date = new Date(time)
+  return `${date.getMonth() + 1}-${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
+}
+
+const changeStatus = (status) => {
+  currentStatus.value = status
+  fetchOrders()
+}
+
+const fetchOrders = async () => {
+  try {
+    const params = {}
+    if (currentStatus.value === 'assigned') {
+      params.status = 'assigned'
+    } else if (currentStatus.value) {
+      params.status = currentStatus.value
+    }
+
+    const res = await orderStore.fetchOrders(params)
+    let orderList = res.orders
+
+    if (currentStatus.value === 'assigned') {
+      orderList = orderList.filter(o =>
+        ['assigned', 'picked_up', 'delivering'].includes(o.status)
+      )
+    }
+
+    orders.value = orderList
+  } catch (error) {
+    console.error('获取订单列表失败', error)
+  }
+}
+
+const goToDetail = (orderId) => {
+  uni.navigateTo({ url: `/pages/order/detail?id=${orderId}` })
+}
+
+const goToCreate = () => {
+  uni.navigateTo({ url: '/pages/order/create' })
+}
+
+onMounted(() => {
+  if (!userStore.isLoggedIn) {
+    uni.navigateTo({ url: '/pages/login/login' })
+    return
+  }
+  fetchOrders()
+})
+</script>
+
+<style lang="scss" scoped>
+.order-list-container {
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+.status-tabs {
+  display: flex;
+  background: #fff;
+  padding: 20rpx 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  .tab-item {
+    flex: 1;
+    text-align: center;
+    padding: 20rpx 0;
+    font-size: 28rpx;
+    color: #666;
+    position: relative;
+
+    &.active {
+      color: #1E90FF;
+      font-weight: 500;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40rpx;
+        height: 4rpx;
+        background: #1E90FF;
+        border-radius: 2rpx;
+      }
+    }
+  }
+}
+
+.order-list {
+  padding: 20rpx;
+}
+
+.order-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+
+  .order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20rpx;
+
+    .order-type {
+      display: flex;
+      align-items: center;
+
+      .type-icon {
+        font-size: 32rpx;
+        margin-right: 10rpx;
+      }
+
+      .type-name {
+        font-size: 28rpx;
+        color: #333;
+        font-weight: 500;
+      }
+    }
+
+    .order-status {
+      font-size: 24rpx;
+      padding: 8rpx 16rpx;
+      border-radius: 20rpx;
+
+      &.status-pending {
+        background: #FFF3E0;
+        color: #FF9800;
+      }
+
+      &.status-assigned, &.status-picked_up, &.status-delivering {
+        background: #E3F2FD;
+        color: #2196F3;
+      }
+
+      &.status-completed {
+        background: #E8F5E9;
+        color: #4CAF50;
+      }
+
+      &.status-cancelled {
+        background: #FFEBEE;
+        color: #F44336;
+      }
+    }
+  }
+
+  .order-address {
+    background: #f5f7fa;
+    border-radius: 12rpx;
+    padding: 20rpx;
+
+    .address-item {
+      display: flex;
+      align-items: flex-start;
+
+      .address-tag {
+        width: 36rpx;
+        height: 36rpx;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20rpx;
+        color: #fff;
+        margin-right: 16rpx;
+        flex-shrink: 0;
+
+        &.pickup {
+          background: #1E90FF;
+        }
+
+        &.delivery {
+          background: #4CAF50;
+        }
+      }
+
+      .address-text {
+        flex: 1;
+        font-size: 26rpx;
+        color: #333;
+        line-height: 1.4;
+      }
+    }
+
+    .address-arrow {
+      text-align: center;
+      margin: 10rpx 0;
+      margin-left: 18rpx;
+      font-size: 24rpx;
+      color: #999;
+    }
+  }
+
+  .order-info {
+    display: flex;
+    gap: 40rpx;
+    margin-top: 20rpx;
+
+    .info-item {
+      .info-label {
+        font-size: 24rpx;
+        color: #999;
+        margin-right: 10rpx;
+      }
+
+      .info-value {
+        font-size: 24rpx;
+        color: #333;
+      }
+    }
+  }
+
+  .order-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20rpx;
+    padding-top: 20rpx;
+    border-top: 1rpx solid #f5f5f5;
+
+    .order-time {
+      font-size: 24rpx;
+      color: #999;
+    }
+
+    .order-price {
+      font-size: 32rpx;
+      font-weight: bold;
+      color: #FF6B6B;
+    }
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 150rpx 0;
+
+  .empty-icon {
+    font-size: 120rpx;
+    margin-bottom: 30rpx;
+  }
+
+  .empty-text {
+    font-size: 28rpx;
+    color: #999;
+    margin-bottom: 40rpx;
+  }
+
+  .btn-primary {
+    width: 300rpx;
+  }
+}
+</style>

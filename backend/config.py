@@ -1,17 +1,24 @@
-from pydantic_settings import BaseSettings
-from typing import Optional
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
-class Settings(BaseSettings):
-    DATABASE_URL: str = "mysql+pymysql://root:password@localhost:3306/errands_db"
-    SECRET_KEY: str = "your-secret-key-here-2024-must-be-long-enough"
-    ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
-    REDIS_URL: str = "redis://localhost:6379/0"
-    AMAP_KEY: str = "your-amap-key-here"
-    
-    class Config:
-        env_file = ".env"
+class Settings:
+    DATABASE_URL: str = os.getenv(
+        "DATABASE_URL",
+        "sqlite:///./errands.db"
+    )
+    SECRET_KEY: str = os.getenv(
+        "SECRET_KEY",
+        "your-secret-key-here-2024-must-be-long-enough-for-jwt"
+    )
+    ALGORITHM: str = os.getenv("ALGORITHM", "HS256")
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(
+        os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440")
+    )
+    REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+    AMAP_KEY: str = os.getenv("AMAP_KEY", "your-amap-key-here")
 
 
 settings = Settings()
