@@ -8,6 +8,12 @@
       var coverSupport = 'CSS' in window && typeof CSS.supports === 'function' && (CSS.supports('top: env(a]') || CSS.supports('top: constant(a)'))
       document.write('<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0' + (coverSupport ? ', viewport-fit=cover' : '') + '" />')
     </script>
+    <script type="text/javascript">
+      window._AMapSecurityConfig = {
+        securityJsCode: '16a960d11532e5d71f6f64f7b35aa12a'
+      }
+    </script>
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=16a960d11532e5d71f6f64f7b35aa12a"></script>
   </head>
   <body>
     <div id="app"></div>

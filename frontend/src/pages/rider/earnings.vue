@@ -8,20 +8,20 @@
 
       <view class="stats-card">
         <view class="stats-item">
-        <text class="stats-value">¥{{ earningsStats.month_earnings }}</text>
-        <text class="stats-label">本月收入</text>
+          <text class="stats-value">¥{{ earningsStats.month_earnings }}</text>
+          <text class="stats-label">本月收入</text>
+        </view>
+        <view class="stats-divider"></view>
+        <view class="stats-item">
+          <text class="stats-value">¥{{ earningsStats.today_earnings }}</text>
+          <text class="stats-label">今日收入</text>
+        </view>
+        <view class="stats-divider"></view>
+        <view class="stats-item">
+          <text class="stats-value">¥{{ earningsStats.total_earnings }}</text>
+          <text class="stats-label">累计收入</text>
+        </view>
       </view>
-      <view class="stats-divider"></view>
-      <view class="stats-item">
-        <text class="stats-value">¥{{ earningsStats.today_earnings }}</text>
-        <text class="stats-label">今日收入</text>
-      </view>
-      <view class="stats-divider"></view>
-      <view class="stats-item">
-        <text class="stats-value">¥{{ earningsStats.total_earnings }}</text>
-        <text class="stats-label">累计收入</text>
-      </view>
-    </view>
 
     <view class="order-section">
       <view class="order-stats">
@@ -95,6 +95,7 @@
         </view>
       </view>
     </view>
+  </view>
   </view>
 </template>
 

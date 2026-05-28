@@ -16,7 +16,18 @@
       "delay": 0
     },
     "modules": {
-      "Geolocation": {}
+      "Geolocation": {
+        "amap": {
+          "appKey_android": "16a960d11532e5d71f6f64f7b35aa12a",
+          "appKey_ios": "16a960d11532e5d71f6f64f7b35aa12a"
+        }
+      },
+      "Maps": {
+        "amap": {
+          "appKey_android": "16a960d11532e5d71f6f64f7b35aa12a",
+          "appKey_ios": "16a960d11532e5d71f6f64f7b35aa12a"
+        }
+      }
     }
   },
   "quickapp": {},
@@ -43,6 +54,18 @@
         "/api": {
           "target": "http://localhost:8000",
           "changeOrigin": true
+        }
+      }
+    },
+    "sdkConfigs": {
+      "maps": {
+        "amap": {
+          "key": "16a960d11532e5d71f6f64f7b35aa12a"
+        }
+      },
+      "geolocation": {
+        "amap": {
+          "key": "16a960d11532e5d71f6f64f7b35aa12a"
         }
       }
     }

@@ -72,10 +72,12 @@
 import { ref, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user.js'
 import { api } from '@/common/utils/request.js'
+import { locationUtils } from '@/common/utils/map.js'
 
 const userStore = useUserStore()
 
 const currentLocation = ref('')
+const currentCoords = ref({ latitude: 0, longitude: 0 })
 
 const services = [
   { type: 'buy', name: '代买', desc: '帮您购买物品', icon: '🛒', bgColor: '#E3F2FD' },
@@ -86,20 +88,24 @@ const services = [
 
 const promotions = ref([])
 
-const getLocation = () => {
-  uni.getLocation({
-    type: 'gcj02',
-    success: (res) => {
-      currentLocation.value = '当前位置已获取'
-      uni.setStorageSync('userLocation', {
-        latitude: res.latitude,
-        longitude: res.longitude
-      })
-    },
-    fail: () => {
-      currentLocation.value = '北京市'
+const getLocation = async () => {
+  try {
+    const location = await locationUtils.getCurrentLocation()
+    currentCoords.value = {
+      latitude: location.latitude,
+      longitude: location.longitude
     }
-  })
+    currentLocation.value = location.address || '当前位置已获取'
+    uni.setStorageSync('userLocation', currentCoords.value)
+  } catch (error) {
+    console.error('获取位置失败', error)
+    currentLocation.value = '北京市'
+    currentCoords.value = {
+      latitude: 39.9042,
+      longitude: 116.4074
+    }
+    uni.setStorageSync('userLocation', currentCoords.value)
+  }
 }
 
 const fetchCoupons = async () => {

@@ -163,8 +163,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { useOrderStore } from '@/stores/order.js'
+import { locationUtils, pricingCalculator } from '@/common/utils/map.js'
 
 const orderStore = useOrderStore()
 
@@ -200,24 +201,23 @@ const selectType = (type) => {
   priceDetail.value = null
 }
 
-const getLocation = (type) => {
-  uni.getLocation({
-    type: 'gcj02',
-    success: (res) => {
-      if (type === 'pickup') {
-        form.pickup_latitude = res.latitude
-        form.pickup_longitude = res.longitude
-        form.pickup_address = form.pickup_address || '当前位置'
-      } else {
-        form.delivery_latitude = res.latitude
-        form.delivery_longitude = res.longitude
-      }
-      uni.showToast({ title: '位置获取成功', icon: 'success' })
-    },
-    fail: () => {
-      uni.showToast({ title: '获取位置失败', icon: 'none' })
+const getLocation = async (type) => {
+  try {
+    const location = await locationUtils.getCurrentLocation()
+    if (type === 'pickup') {
+      form.pickup_latitude = location.latitude
+      form.pickup_longitude = location.longitude
+      form.pickup_address = location.address || '当前位置'
+    } else {
+      form.delivery_latitude = location.latitude
+      form.delivery_longitude = location.longitude
+      form.delivery_address = location.address || '当前位置'
     }
-  })
+    uni.showToast({ title: '位置获取成功', icon: 'success' })
+  } catch (error) {
+    console.error('获取位置失败', error)
+    uni.showToast({ title: '获取位置失败', icon: 'none' })
+  }
 }
 
 const onDateChange = (e) => {
@@ -256,21 +256,58 @@ const calculatePrice = async () => {
   }
 
   try {
-    const result = await orderStore.calculatePrice({
-      order_type: form.order_type,
-      pickup_address: form.pickup_address,
-      pickup_latitude: form.pickup_latitude,
-      pickup_longitude: form.pickup_longitude,
-      delivery_address: form.delivery_address,
-      delivery_latitude: form.delivery_latitude,
-      delivery_longitude: form.delivery_longitude,
-      item_weight: form.item_weight || 0,
-      appointment_time: form.appointment_time_full,
-      is_urgent: form.is_urgent
-    })
+    uni.showLoading({ title: '计算中...' })
+
+    let pickupLat = form.pickup_latitude
+    let pickupLng = form.pickup_longitude
+    let deliveryLat = form.delivery_latitude
+    let deliveryLng = form.delivery_longitude
+
+    if (form.pickup_address && (!form.pickup_latitude || form.pickup_latitude === 39.9042)) {
+      try {
+        const pickupCoords = await locationUtils.geocode(form.pickup_address)
+        pickupLat = pickupCoords.latitude
+        pickupLng = pickupCoords.longitude
+        form.pickup_latitude = pickupLat
+        form.pickup_longitude = pickupLng
+      } catch (e) {
+        console.log('取件地址解析失败，使用默认坐标')
+      }
+    }
+
+    if (form.delivery_address && (!form.delivery_latitude || form.delivery_latitude === 39.9142)) {
+      try {
+        const deliveryCoords = await locationUtils.geocode(form.delivery_address)
+        deliveryLat = deliveryCoords.latitude
+        deliveryLng = deliveryCoords.longitude
+        form.delivery_latitude = deliveryLat
+        form.delivery_longitude = deliveryLng
+      } catch (e) {
+        console.log('送达地址解析失败，使用默认坐标')
+      }
+    }
+
+    const distance = locationUtils.calculateDistance(
+      pickupLat,
+      pickupLng,
+      deliveryLat,
+      deliveryLng
+    )
+
+    const orderTime = form.appointment_time_full || new Date()
+    const result = pricingCalculator.calculatePrice(
+      distance,
+      form.item_weight || 0,
+      form.is_urgent,
+      orderTime
+    )
+
     priceDetail.value = result
+    uni.hideLoading()
   } catch (error) {
+    uni.hideLoading()
     console.error('计算价格失败', error)
+    uni.showToast({ title: '计算价格失败', icon: 'none' })
   }
 }
 
